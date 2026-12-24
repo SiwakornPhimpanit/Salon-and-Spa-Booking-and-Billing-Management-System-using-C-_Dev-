@@ -1,0 +1,11 @@
+@page
+@model BloomCare.Pages.Services.EditModel
+@{ViewData["Title"]="ข้อมูลบริการ";}
+<header class="page-head"><h1>@(Model.Id==0?"เพิ่ม":"แก้ไข")บริการ</h1><a asp-page="Index">กลับรายการ</a></header>
+<section class="panel form-panel"><form method="post" class="form-grid"><div asp-validation-summary="All" class="validation"></div><input asp-for="Id" type="hidden" />
+<label>ชื่อบริการ<input asp-for="Name" type="text" required maxlength="150" /></label>
+<label>หมวดหมู่<input asp-for="Category" type="text" required maxlength="150" /></label>
+<label>ระยะเวลา (นาที)<input asp-for="Duration" type="number" required min="15" max="660" step="15" /></label>
+<label>ราคา (บาท)<input asp-for="Price" type="number" required min="0" step="0.01" max="10000000" /></label>
+<label class="check"><input asp-for="Active" /> เปิดใช้งาน</label>
+<button type="submit">บันทึก</button></form></section>

@@ -1,0 +1,15 @@
+@page
+@model BloomCare.Pages.Reports.IndexModel
+@{ViewData["Title"]="รายงาน";var total=Model.Daily.Sum(r=>r.Num("total"));var count=Model.Daily.Sum(r=>r.Num("count"));}
+<header class="page-head"><h1>รายงาน</h1></header>
+<div asp-validation-summary="All" class="validation"></div>
+<form method="get" class="filters"><label>ตั้งแต่<input asp-for="From" type="date" required/></label><label>ถึง<input asp-for="To" type="date" required/></label><button>แสดงรายงาน</button></form>
+<div class="metrics"><article class="metric"><span>ยอดเงินที่รับ (ไม่รวม VOID)</span><strong>฿@Model.Money(total)</strong></article><article class="metric"><span>รายการรับชำระ</span><strong>@count</strong></article><article class="metric"><span>ยอดเฉลี่ยต่อการชำระ</span><strong>฿@Model.Money(count==0?0:total/count)</strong></article></div>
+<div class="dashboard-grid">
+<section class="panel"><h2>ยอดรายวัน</h2><table><thead><tr><th>วันที่</th><th>จำนวน</th><th>ยอด (บาท)</th></tr></thead><tbody>@foreach(var r in Model.Daily){<tr><td>@r.Str("date")</td><td>@r.Num("count")</td><td>@Model.Money(r.Num("total"))</td></tr>}@if(Model.Daily.Count==0){<tr><td colspan="3">ไม่มีข้อมูล</td></tr>}</tbody></table></section>
+<section class="panel"><h2>ช่องทางชำระเงิน</h2>@foreach(var r in Model.Methods){<div class="bar-row"><span>@r.Str("method")</span><strong>฿@Model.Money(r.Num("total"))</strong></div>}@if(Model.Methods.Count==0){<p>ไม่มีข้อมูล</p>}</section>
+<section class="panel"><h2>บริการที่เสร็จสิ้น</h2>@foreach(var r in Model.Top){<div class="bar-row"><span>@r.Str("name")</span><strong>@r.Num("count")</strong></div>}@if(Model.Top.Count==0){<p>ไม่มีข้อมูล</p>}</section>
+<section class="panel"><h2>ภาระงานพนักงาน</h2>@foreach(var r in Model.Workload){<div class="bar-row"><span>@r.Str("name")</span><strong>@r.Num("count")</strong></div>}@if(Model.Workload.Count==0){<p>ไม่มีข้อมูล</p>}</section>
+<section class="panel"><h2>สถานะการจอง</h2>@foreach(var r in Model.Statuses){<div class="bar-row"><span>@r.Str("status")</span><strong>@r.Num("count")</strong></div>}@if(Model.Statuses.Count==0){<p>ไม่มีข้อมูล</p>}</section>
+<section class="panel"><h2>ส่งออก CSV</h2><p class="muted">จำนวนเงินในไฟล์เป็นสตางค์</p><div class="actions">@foreach(var kind in new[]{"payments","invoices","appointments","outstanding"}){<a class="button secondary" asp-page-handler="Export" asp-route-kind="@kind" asp-route-from="@Model.From" asp-route-to="@Model.To">@kind</a>}</div></section>
+</div>

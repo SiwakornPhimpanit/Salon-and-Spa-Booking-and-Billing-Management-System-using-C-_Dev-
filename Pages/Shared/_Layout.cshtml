@@ -1,0 +1,20 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="utf-8" /><meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>@ViewData["Title"] | BloomCare</title>
+<link rel="stylesheet" href="~/css/site.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/dashboard.css" asp-append-version="true" />
+<link rel="stylesheet" href="~/css/print.css" asp-append-version="true" />
+<link rel="icon" href="~/images/logo.png" />
+</head>
+<body class="@(User.Identity?.IsAuthenticated==true?"app":"guest")">
+@if(User.Identity?.IsAuthenticated==true) { <partial name="_Sidebar" /> }
+<main class="main">
+@if(TempData["Notice"] is string notice){<div class="notice" role="status">@notice</div>}
+@RenderBody()
+</main>
+<script src="~/js/site.js" asp-append-version="true"></script>
+@await RenderSectionAsync("Scripts",required:false)
+</body>
+</html>

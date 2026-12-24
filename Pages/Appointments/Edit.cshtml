@@ -1,0 +1,5 @@
+@page
+@model BloomCare.Pages.Appointments.EditModel
+@{ViewData["Title"]="แก้ไขการจอง";}
+<header class="page-head"><h1>แก้ไขการจอง</h1><a asp-page="Details" asp-route-id="@Model.Id">กลับรายละเอียด</a></header><partial name="_BookingForm" model="Model" />
+@section Scripts { <script src="~/js/booking.js"></script> }

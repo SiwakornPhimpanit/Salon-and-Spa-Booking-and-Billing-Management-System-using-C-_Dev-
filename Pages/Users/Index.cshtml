@@ -1,0 +1,7 @@
+@page
+@model BloomCare.Pages.Users.IndexModel
+@{ViewData["Title"]="ผู้ใช้งาน";}
+<header class="page-head"><h1>ผู้ใช้งาน</h1><a class="button" asp-page="Edit">+ เพิ่มผู้ใช้งาน</a></header>
+<section class="panel"><div class="table-wrap"><table><thead><tr><th>ชื่อผู้ใช้</th><th>ชื่อ-นามสกุล</th><th>สิทธิ์</th><th>สถานะ</th><th></th></tr></thead><tbody>
+@foreach(var r in Model.Rows){<tr><td>@r.Str("username")</td><td>@r.Str("full_name")</td><td>@r.Str("role")</td><td>@(r.Bool("active")?"เปิดใช้งาน":"ปิดใช้งาน")</td><td><a asp-page="Edit" asp-route-id="@r.Num("id")">แก้ไข</a></td></tr>}
+</tbody></table></div></section>

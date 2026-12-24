@@ -1,0 +1,9 @@
+@page
+@model BloomCare.Pages.Services.IndexModel
+@{ViewData["Title"]="บริการ";}
+<header class="page-head"><h1>จัดการบริการ</h1><a class="button" asp-page="Edit">+ เพิ่มบริการ</a></header>
+<form method="get" class="filters"><input asp-for="Q" placeholder="ค้นหาบริการ" /><label><input asp-for="OnlyActive" /> เฉพาะที่เปิดใช้งาน</label><button type="submit">ค้นหา</button></form>
+<section class="panel"><div class="table-wrap"><table><thead><tr><th>รหัส</th><th>ชื่อบริการ</th><th>หมวดหมู่</th><th>ระยะเวลา (นาที)</th><th>ราคา (บาท)</th><th>สถานะ</th><th></th></tr></thead><tbody>
+@foreach(var r in Model.Rows){<tr><td>@r.Str("code")</td><td>@r.Str("name")</td><td>@r.Str("category")</td><td>@r.Str("duration")</td><td>@Model.Money(r.Num("price"))</td><td><span class="status" data-status="@(r.Bool("active")?"ACTIVE":"INACTIVE")">@(r.Bool("active")?"เปิดใช้งาน":"ปิดใช้งาน")</span></td><td><a asp-page="Edit" asp-route-id="@r.Num("id")">แก้ไข</a></td></tr>}
+@if(Model.Rows.Count==0){<tr><td colspan="7">ไม่พบข้อมูล</td></tr>}
+</tbody></table></div></section>

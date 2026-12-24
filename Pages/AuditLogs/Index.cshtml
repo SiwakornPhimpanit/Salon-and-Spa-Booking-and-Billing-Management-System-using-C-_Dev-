@@ -1,0 +1,6 @@
+@page
+@model BloomCare.Pages.AuditLogs.IndexModel
+@{ViewData["Title"]="ประวัติการทำรายการ";}
+<header class="page-head"><h1>ประวัติการทำรายการ</h1></header><section class="panel"><p class="muted">500 รายการล่าสุด · เวลา UTC</p><div class="table-wrap"><table><thead><tr><th>เวลา</th><th>ผู้ใช้</th><th>การทำรายการ</th><th>ข้อมูล</th><th>รายละเอียด</th></tr></thead><tbody>
+@foreach(var r in Model.Rows){<tr><td>@r.Str("created_at")</td><td>@r.Str("username")</td><td>@r.Str("action")</td><td>@r.Str("entity") #@r.Str("entity_id")</td><td>@r.Str("details")</td></tr>}
+@if(Model.Rows.Count==0){<tr><td colspan="5">ยังไม่มีประวัติ</td></tr>}</tbody></table></div></section>

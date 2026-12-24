@@ -1,0 +1,8 @@
+@page
+@model BloomCare.Pages.Invoices.IndexModel
+@{ViewData["Title"]="ใบแจ้งหนี้";}
+<header class="page-head"><h1>ใบแจ้งหนี้</h1></header>
+<form method="get" class="filters"><input asp-for="Q" placeholder="ค้นหาใบแจ้งหนี้หรือลูกค้า"/><select asp-for="Status"><option value="">ทุกสถานะ</option>@foreach(var s in new[]{"UNPAID","PARTIAL","PAID","VOID"}){<option value="@s">@s</option>}</select><button>ค้นหา</button></form>
+<section class="panel"><div class="table-wrap"><table><thead><tr><th>เลขที่</th><th>ลูกค้า</th><th>บริการ</th><th>ยอดรวม</th><th>ชำระแล้ว</th><th>คงเหลือ</th><th>สถานะ</th></tr></thead><tbody>
+@foreach(var r in Model.Rows){<tr><td><a asp-page="Details" asp-route-id="@r.Num("id")">@r.Str("number")</a></td><td>@r.Str("customer")</td><td>@r.Str("service")</td><td>@Model.Money(r.Num("total"))</td><td>@Model.Money(r.Num("amount_paid"))</td><td>@(r.Str("status")=="VOID"?"—":Model.Money(r.Num("total")-r.Num("amount_paid")))</td><td><span class="status" data-status="@r.Str("status")">@r.Str("status")</span></td></tr>}
+@if(Model.Rows.Count==0){<tr><td colspan="7">ไม่พบใบแจ้งหนี้</td></tr>}</tbody></table></div></section>

@@ -1,0 +1,19 @@
+<aside class="sidebar">
+<a class="brand" asp-page="/Index"><img src="~/images/logo.png" alt="" /> <span>BloomCare<small>Salon &amp; Spa</small></span></a>
+<nav aria-label="เมนูหลัก">
+<a asp-page="/Index">ภาพรวม</a>
+<a asp-page="/Appointments/Index">การจองคิว</a>
+<a asp-page="/Customers/Index">ลูกค้า</a>
+<a asp-page="/Services/Index">บริการ</a>
+<a asp-page="/Staff/Index">พนักงาน</a>
+<a asp-page="/Invoices/Index">ใบแจ้งหนี้</a>
+<a asp-page="/Payments/Index">การชำระเงิน</a>
+<a asp-page="/Reports/Index">รายงาน</a>
+@if(User.IsInRole("ADMIN")) {
+<a asp-page="/Users/Index">ผู้ใช้งาน</a>
+<a asp-page="/AuditLogs/Index">ประวัติการทำรายการ</a>
+}
+</nav>
+<div class="profile"><span>@User.Identity?.Name</span><small>@(User.IsInRole("ADMIN")?"ผู้ดูแลระบบ":"พนักงานต้อนรับ")</small>
+<form method="post" asp-page="/Logout"><button class="secondary" type="submit">ออกจากระบบ</button></form></div>
+</aside>

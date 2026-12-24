@@ -1,0 +1,17 @@
+@page
+@model BloomCare.Pages.Appointments.DetailsModel
+@{ViewData["Title"]="รายละเอียดการจอง";var r=Model.Item;}
+<header class="page-head"><h1>@r.Str("code")</h1><a asp-page="Index">กลับรายการ</a></header>
+<div asp-validation-summary="All" class="validation"></div>
+<section class="panel"><span class="status" data-status="@r.Str("status")">@r.Str("status")</span><dl class="detail"><dt>ลูกค้า</dt><dd>@r.Str("customer")</dd><dt>บริการ</dt><dd>@r.Str("service")</dd><dt>พนักงาน</dt><dd>@r.Str("staff")</dd><dt>วัน / เวลา</dt><dd>@r.Str("date") · @r.Str("start_time") – @r.Str("end_time")</dd><dt>ราคา</dt><dd>฿@Model.Money(r.Num("price"))</dd><dt>หมายเหตุ</dt><dd>@r.Str("notes")</dd></dl>
+<div class="actions">
+@if(r.Str("status")=="SCHEDULED"){
+<a class="button secondary" asp-page="Edit" asp-route-id="@Model.Id">แก้ไข</a>
+<form method="post" asp-page-handler="Status"><input type="hidden" asp-for="Id"/><button name="target" value="CHECKED_IN">Check-in</button><button class="secondary" name="target" value="NO_SHOW">ไม่มาตามนัด</button><button class="danger" name="target" value="CANCELLED" data-confirm="ยกเลิกการจอง?">ยกเลิก</button></form>
+}
+@if(r.Str("status")=="CHECKED_IN"){
+<form method="post" asp-page-handler="Complete"><input type="hidden" asp-for="Id"/><button>เสร็จสิ้นและออกใบแจ้งหนี้</button></form>
+<form method="post" asp-page-handler="Status"><input type="hidden" asp-for="Id"/><button class="danger" name="target" value="CANCELLED" data-confirm="ยกเลิกการจอง?">ยกเลิก</button></form>
+}
+@if(Model.InvoiceId>0){<a class="button" asp-page="/Invoices/Details" asp-route-id="@Model.InvoiceId">ดูใบแจ้งหนี้</a>}
+</div></section>

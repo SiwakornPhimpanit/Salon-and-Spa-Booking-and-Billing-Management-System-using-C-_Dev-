@@ -1,0 +1,10 @@
+@page
+@model BloomCare.Pages.Staff.EditModel
+@{ViewData["Title"]="ข้อมูลพนักงาน";}
+<header class="page-head"><h1>@(Model.Id==0?"เพิ่ม":"แก้ไข")พนักงาน</h1><a asp-page="Index">กลับรายการ</a></header>
+<section class="panel form-panel"><form method="post" class="form-grid"><div asp-validation-summary="All" class="validation"></div><input asp-for="Id" type="hidden" />
+<label>ชื่อ-นามสกุล<input asp-for="FullName" type="text" required maxlength="150" /></label>
+<label>ความเชี่ยวชาญ<input asp-for="Specialty" type="text" required maxlength="150" /></label>
+<label>เบอร์โทร<input asp-for="Phone" type="tel" maxlength="150" /></label>
+<label class="check"><input asp-for="Active" /> เปิดใช้งาน</label>
+<button type="submit">บันทึก</button></form></section>

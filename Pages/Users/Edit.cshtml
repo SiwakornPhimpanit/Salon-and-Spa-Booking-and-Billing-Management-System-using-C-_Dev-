@@ -1,0 +1,5 @@
+@page
+@model BloomCare.Pages.Users.EditModel
+@{ViewData["Title"]="ข้อมูลผู้ใช้งาน";}
+<header class="page-head"><h1>@(Model.Id==0?"เพิ่ม":"แก้ไข")ผู้ใช้งาน</h1><a asp-page="Index">กลับรายการ</a></header>
+<section class="panel form-panel"><form method="post" class="form-grid"><div asp-validation-summary="All" class="validation"></div><input asp-for="Id" type="hidden"/><label>ชื่อผู้ใช้<input asp-for="Username" required maxlength="50"/></label><label>ชื่อ-นามสกุล<input asp-for="FullName" required maxlength="150"/></label><label>สิทธิ์<select asp-for="Role"><option value="ADMIN">Administrator</option><option value="RECEPTIONIST">Receptionist</option></select></label><label>รหัสผ่าน (อย่างน้อย 12 ตัวอักษร; เว้นว่างหากไม่เปลี่ยน)<input asp-for="Password" type="password" minlength="12" maxlength="200" autocomplete="new-password"/></label><label class="check"><input asp-for="Active"/> เปิดใช้งาน</label><button>บันทึก</button></form></section>

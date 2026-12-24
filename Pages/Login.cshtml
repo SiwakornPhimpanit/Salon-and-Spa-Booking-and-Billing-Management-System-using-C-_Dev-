@@ -1,0 +1,12 @@
+@page
+@model BloomCare.Pages.LoginModel
+@{ ViewData["Title"]="เข้าสู่ระบบ"; }
+<section class="login">
+<div class="login-intro"><img src="~/images/logo.png" alt="" /><h1>BloomCare</h1><p>จัดการการจองคิว บริการ และการชำระเงินในที่เดียว</p></div>
+<div class="login-form"><h2>เข้าสู่ระบบ</h2><p class="muted">สำหรับผู้ดูแลระบบและพนักงาน</p>
+<form method="post" class="form-grid">
+<div asp-validation-summary="All" class="validation"></div>
+<label>ชื่อผู้ใช้<input asp-for="Username" required maxlength="50" autocomplete="username" /></label>
+<label>รหัสผ่าน<input asp-for="Password" type="password" required maxlength="200" autocomplete="current-password" /></label>
+<button type="submit">เข้าสู่ระบบ</button>
+</form></div></section>

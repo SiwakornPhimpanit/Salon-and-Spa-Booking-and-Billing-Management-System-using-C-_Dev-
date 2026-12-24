@@ -1,0 +1,12 @@
+@model BloomCare.Pages.Appointments.BookingPageModel
+<section class="panel form-panel"><form method="post" class="form-grid">
+<div asp-validation-summary="All" class="validation"></div><input asp-for="Id" type="hidden" />
+<label>ลูกค้า<select asp-for="CustomerId" asp-items="Model.Customers" required><option value="">เลือกลูกค้า</option></select></label>
+<label>บริการ<select asp-for="ServiceId" asp-items="Model.Services" required><option value="">เลือกบริการ</option></select></label>
+<label>พนักงาน<select asp-for="StaffId" asp-items="Model.Staff" required><option value="">เลือกพนักงาน</option></select></label>
+<label>วันนัดหมาย<input asp-for="Date" type="date" min="@ValidationHelper.Today" required /></label>
+<label>เวลาเริ่ม<input asp-for="StartTime" type="time" min="09:00" max="19:00" step="900" required /></label>
+<p class="muted">เวลาสิ้นสุดคำนวณจากระยะเวลาบริการ ระบบตรวจคิวซ้ำก่อนบันทึก</p>
+<label>หมายเหตุ<textarea asp-for="Notes" maxlength="500"></textarea></label>
+<button type="submit">บันทึกการจอง</button>
+</form></section>

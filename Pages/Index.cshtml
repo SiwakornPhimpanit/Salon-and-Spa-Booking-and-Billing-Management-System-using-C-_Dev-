@@ -1,0 +1,20 @@
+@page
+@model BloomCare.Pages.IndexModel
+@{ViewData["Title"]="ภาพรวม";}
+<header class="page-head"><div><p class="eyebrow">BloomCare / Overview</p><h1>ภาพรวมวันนี้</h1><p class="muted">@ValidationHelper.Today · เวลาไทย</p></div><a class="button" asp-page="/Appointments/Create">+ จองคิวใหม่</a></header>
+<div class="metrics">
+<article class="metric"><span>การจองวันนี้</span><strong>@Model.Stats.Num("bookings")</strong></article>
+<article class="metric"><span>เข้ารับบริการ</span><strong>@Model.Stats.Num("checked_in")</strong></article>
+<article class="metric"><span>รายได้วันนี้</span><strong>฿@Model.Money(Model.Stats.Num("collected"))</strong></article>
+<article class="metric"><span>ยอดค้างชำระ</span><strong>฿@Model.Money(Model.Stats.Num("outstanding"))</strong></article></div>
+<div class="dashboard-grid"><section class="panel"><h2>ตารางนัดหมายวันนี้</h2><div class="table-wrap"><table><thead><tr><th>เวลา</th><th>ลูกค้า / บริการ</th><th>สถานะ</th></tr></thead><tbody>
+@foreach(var r in Model.Schedule){<tr><td>@r.Str("start_time") – @r.Str("end_time")</td><td><a asp-page="/Appointments/Details" asp-route-id="@r.Num("id")">@r.Str("customer")</a><small>@r.Str("service") · @r.Str("staff")</small></td><td><span class="status" data-status="@r.Str("status")">@r.Str("status")</span></td></tr>}
+@if(Model.Schedule.Count==0){<tr><td colspan="3">ยังไม่มีการจองวันนี้</td></tr>}
+</tbody></table></div></section><section class="panel"><h2>บริการยอดนิยม (30 วัน)</h2>
+@foreach(var r in Model.Top){<div class="bar-row"><span>@r.Str("name")</span><strong>@r.Num("count")</strong></div>}
+@if(Model.Top.Count==0){<p class="muted">ยังไม่มีบริการที่เสร็จสิ้น</p>}</section>
+<section class="panel wide"><h2>การชำระล่าสุด</h2><div class="table-wrap"><table><thead><tr><th>ใบเสร็จ</th><th>ลูกค้า</th><th>จำนวนเงิน</th><th>สถานะ</th></tr></thead><tbody>
+@foreach(var r in Model.Recent){<tr><td><a asp-page="/Invoices/Receipt" asp-route-id="@r.Num("id")">@r.Str("receipt_number")</a></td><td>@r.Str("customer")</td><td>฿@Model.Money(r.Num("amount"))</td><td><span class="status" data-status="@r.Str("status")">@r.Str("status")</span></td></tr>}
+@if(Model.Recent.Count==0){<tr><td colspan="4">ยังไม่มีรายการ</td></tr>}</tbody></table></div></section></div>
+
+@section Scripts { <script src="~/js/dashboard.js"></script> }

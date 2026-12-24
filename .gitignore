@@ -1,0 +1,11 @@
+bin/
+obj/
+.vs/
+.vscode/
+*.user
+*.suo
+Database/*.db*
+TestResults/
+.env
+.env.*
+!Database/.gitkeep

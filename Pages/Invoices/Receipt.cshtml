@@ -1,0 +1,11 @@
+@page
+@model BloomCare.Pages.Invoices.ReceiptModel
+@{ViewData["Title"]="ใบเสร็จรับเงิน";var r=Model.Item;}
+<header class="page-head no-print"><h1>ใบเสร็จรับเงิน</h1><div class="actions"><a asp-page="Details" asp-route-id="@r.Num("invoice_id")">กลับใบแจ้งหนี้</a><button data-print>พิมพ์ใบเสร็จ</button></div></header>
+<section class="panel receipt">
+@if(r.Str("status")=="VOID"){<div class="void-mark">VOID</div>}
+<h2>BloomCare Salon &amp; Spa</h2><p>ใบเสร็จรับเงิน (เอกสารภายใน)</p><strong>@r.Str("receipt_number")</strong><hr/>
+<dl class="detail"><dt>ลูกค้า</dt><dd>@r.Str("customer")</dd><dt>ใบแจ้งหนี้</dt><dd>@r.Str("invoice")</dd><dt>บริการ</dt><dd>@r.Str("service")</dd><dt>วิธีชำระ</dt><dd>@r.Str("method")</dd><dt>เลขอ้างอิง</dt><dd>@r.Str("reference")</dd><dt>เวลา (UTC)</dt><dd>@r.Str("paid_at")</dd><dt>ผู้รับเงิน</dt><dd>@r.Str("cashier")</dd><dt>สถานะ</dt><dd>@r.Str("status")</dd></dl>
+<div class="receipt-total">จำนวนเงินที่รับ <strong>฿@Model.Money(r.Num("amount"))</strong></div>
+@if(r.Str("status")=="VOID"){<p>เหตุผลการยกเลิก: @r.Str("void_reason")</p>}
+<p class="muted">ขอบคุณที่ใช้บริการ · ไม่ใช่ใบกำกับภาษี</p></section>

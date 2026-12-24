@@ -1,0 +1,18 @@
+@page
+@model BloomCare.Pages.Invoices.DetailsModel
+@{ViewData["Title"]="รายละเอียดใบแจ้งหนี้";var r=Model.Item;}
+<header class="page-head"><h1>@r.Str("number")</h1><a asp-page="Index">กลับรายการ</a></header><div asp-validation-summary="All" class="validation"></div>
+<section class="panel"><span class="status" data-status="@r.Str("status")">@r.Str("status")</span><dl class="detail"><dt>ลูกค้า</dt><dd>@r.Str("customer")</dd><dt>บริการ</dt><dd>@r.Str("service")</dd><dt>ยอดก่อนส่วนลด</dt><dd>฿@Model.Money(r.Num("subtotal"))</dd><dt>ส่วนลด</dt><dd>฿@Model.Money(r.Num("discount"))</dd><dt>ยอดสุทธิ</dt><dd>฿@Model.Money(r.Num("total"))</dd><dt>ชำระแล้ว</dt><dd>฿@Model.Money(r.Num("amount_paid"))</dd><dt>คงเหลือ</dt><dd>@(r.Str("status")=="VOID"?"—":"฿"+Model.Money(r.Num("total")-r.Num("amount_paid")))</dd></dl>
+@if(r.Str("status")=="VOID"){<p>เหตุผล: @r.Str("void_reason")</p>}</section>
+@if(r.Str("status") is "UNPAID" or "PARTIAL"){
+<section class="panel form-panel"><h2>รับชำระเงิน</h2><form method="post" asp-page-handler="Pay" class="form-grid"><input asp-for="Id" type="hidden"/><label>จำนวนเงิน (บาท)<input asp-for="Amount" type="number" min="0.01" step="0.01" required /></label><label>ช่องทาง<select asp-for="Method"><option value="CASH">เงินสด</option><option value="PROMPTPAY">PromptPay</option><option value="CARD">บัตร</option><option value="BANK">โอนเงิน</option></select></label><label>เลขอ้างอิง (กรณีไม่ใช่เงินสด)<input asp-for="Reference" maxlength="150"/></label><button>รับชำระและออกใบเสร็จ</button></form></section>
+}
+<section class="panel"><h2>ประวัติการชำระ</h2><div class="table-wrap"><table><thead><tr><th>ใบเสร็จ</th><th>จำนวนเงิน</th><th>ช่องทาง</th><th>สถานะ</th><th></th></tr></thead><tbody>
+@foreach(var p in Model.Payments){<tr><td><a asp-page="Receipt" asp-route-id="@p.Num("id")">@p.Str("receipt_number")</a></td><td>@Model.Money(p.Num("amount"))</td><td>@p.Str("method")</td><td><span class="status" data-status="@p.Str("status")">@p.Str("status")</span></td><td>
+@if(Model.IsAdmin && p.Str("status")=="POSTED"){<form method="post" asp-page-handler="VoidPayment" class="inline-form"><input type="hidden" name="Id" value="@Model.Id"/><input type="hidden" name="paymentId" value="@p.Num("id")"/><input name="Reason" placeholder="เหตุผล" required maxlength="500"/><button class="danger" data-confirm="ยกเลิกการรับเงิน?">ยกเลิก</button></form>}</td></tr>}
+@if(Model.Payments.Count==0){<tr><td colspan="5">ยังไม่มีการชำระ</td></tr>}</tbody></table></div></section>
+@if(Model.IsAdmin && r.Str("status")!="VOID"){
+<section class="panel"><h2>เครื่องมือผู้ดูแลระบบ</h2><div class="actions">
+@if(r.Str("status")=="UNPAID"){<form method="post" asp-page-handler="Discount" class="form-grid"><input type="hidden" name="Id" value="@Model.Id"/><label>ส่วนลด (บาท)<input asp-for="Discount" type="number" min="0" step="0.01" required/></label><button class="secondary">ปรับส่วนลด</button></form>}
+<form method="post" asp-page-handler="VoidInvoice" class="form-grid"><input type="hidden" name="Id" value="@Model.Id"/><label>เหตุผลการยกเลิก<input name="Reason" required maxlength="500"/></label><button class="danger" data-confirm="ยกเลิกใบแจ้งหนี้?">ยกเลิกใบแจ้งหนี้</button></form></div></section>
+}

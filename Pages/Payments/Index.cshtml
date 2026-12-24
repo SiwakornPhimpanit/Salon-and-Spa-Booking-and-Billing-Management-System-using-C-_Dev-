@@ -1,0 +1,7 @@
+@page
+@model BloomCare.Pages.Payments.IndexModel
+@{ViewData["Title"]="การชำระเงิน";}
+<header class="page-head"><h1>การชำระเงิน</h1><a class="button" asp-page="/Invoices/Index">ไปยังใบแจ้งหนี้</a></header>
+<section class="panel"><div class="table-wrap"><table><thead><tr><th>ใบเสร็จ</th><th>ลูกค้า</th><th>ช่องทาง</th><th>จำนวนเงิน</th><th>วันที่ UTC</th><th>สถานะ</th></tr></thead><tbody>
+@foreach(var r in Model.Rows){<tr><td><a asp-page="/Invoices/Receipt" asp-route-id="@r.Num("id")">@r.Str("receipt_number")</a></td><td>@r.Str("customer")</td><td>@r.Str("method")</td><td>@Model.Money(r.Num("amount"))</td><td>@r.Str("paid_at")</td><td><span class="status" data-status="@r.Str("status")">@r.Str("status")</span></td></tr>}
+@if(Model.Rows.Count==0){<tr><td colspan="6">ยังไม่มีรายการ</td></tr>}</tbody></table></div></section>

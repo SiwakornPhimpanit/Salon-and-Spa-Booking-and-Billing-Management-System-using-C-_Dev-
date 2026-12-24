@@ -1,0 +1,49 @@
+PRAGMA foreign_keys = ON;
+CREATE TABLE IF NOT EXISTS users (
+ id INTEGER PRIMARY KEY, username TEXT NOT NULL UNIQUE COLLATE NOCASE, full_name TEXT NOT NULL,
+ password_hash TEXT NOT NULL, role TEXT NOT NULL CHECK(role IN ('ADMIN','RECEPTIONIST')),
+ active INTEGER NOT NULL DEFAULT 1 CHECK(active IN (0,1)), security_stamp TEXT NOT NULL, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS customers (
+ id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE, full_name TEXT NOT NULL, phone TEXT NOT NULL UNIQUE,
+ email TEXT NOT NULL DEFAULT '', notes TEXT NOT NULL DEFAULT '', active INTEGER NOT NULL DEFAULT 1 CHECK(active IN (0,1))
+);
+CREATE TABLE IF NOT EXISTS services (
+ id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE, name TEXT NOT NULL UNIQUE COLLATE NOCASE, category TEXT NOT NULL,
+ duration INTEGER NOT NULL CHECK(duration BETWEEN 15 AND 660 AND duration%15=0), price INTEGER NOT NULL CHECK(price>=0),
+ active INTEGER NOT NULL DEFAULT 1 CHECK(active IN (0,1))
+);
+CREATE TABLE IF NOT EXISTS staff (
+ id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE, full_name TEXT NOT NULL, specialty TEXT NOT NULL,
+ phone TEXT NOT NULL DEFAULT '', active INTEGER NOT NULL DEFAULT 1 CHECK(active IN (0,1))
+);
+CREATE TABLE IF NOT EXISTS appointments (
+ id INTEGER PRIMARY KEY, code TEXT NOT NULL UNIQUE, customer_id INTEGER NOT NULL REFERENCES customers(id),
+ service_id INTEGER NOT NULL REFERENCES services(id), staff_id INTEGER NOT NULL REFERENCES staff(id),
+ date TEXT NOT NULL, start_time TEXT NOT NULL, end_time TEXT NOT NULL CHECK(end_time>start_time),
+ price INTEGER NOT NULL CHECK(price>=0), duration INTEGER NOT NULL CHECK(duration>0),
+ status TEXT NOT NULL DEFAULT 'SCHEDULED' CHECK(status IN ('SCHEDULED','CHECKED_IN','COMPLETED','CANCELLED','NO_SHOW')),
+ notes TEXT NOT NULL DEFAULT '', created_by INTEGER NOT NULL REFERENCES users(id),
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE INDEX IF NOT EXISTS ix_appointments_staff_date ON appointments(staff_id,date);
+CREATE INDEX IF NOT EXISTS ix_appointments_customer_date ON appointments(customer_id,date);
+CREATE TABLE IF NOT EXISTS invoices (
+ id INTEGER PRIMARY KEY, number TEXT NOT NULL UNIQUE, appointment_id INTEGER NOT NULL UNIQUE REFERENCES appointments(id),
+ customer_id INTEGER NOT NULL REFERENCES customers(id), subtotal INTEGER NOT NULL CHECK(subtotal>=0), discount INTEGER NOT NULL DEFAULT 0 CHECK(discount>=0 AND discount<=subtotal),
+ total INTEGER NOT NULL CHECK(total=subtotal-discount), amount_paid INTEGER NOT NULL DEFAULT 0 CHECK(amount_paid>=0 AND amount_paid<=total),
+ status TEXT NOT NULL CHECK(status IN ('UNPAID','PARTIAL','PAID','VOID')), void_reason TEXT NOT NULL DEFAULT '',
+ created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+);
+CREATE TABLE IF NOT EXISTS payments (
+ id INTEGER PRIMARY KEY, receipt_number TEXT NOT NULL UNIQUE, invoice_id INTEGER NOT NULL REFERENCES invoices(id),
+ amount INTEGER NOT NULL CHECK(amount>0), method TEXT NOT NULL CHECK(method IN ('CASH','PROMPTPAY','CARD','BANK')),
+ reference TEXT NOT NULL DEFAULT '', status TEXT NOT NULL DEFAULT 'POSTED' CHECK(status IN ('POSTED','VOID')),
+ paid_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, created_by INTEGER NOT NULL REFERENCES users(id),
+ void_reason TEXT NOT NULL DEFAULT '', void_by INTEGER REFERENCES users(id), void_at TEXT
+);
+CREATE INDEX IF NOT EXISTS ix_payments_invoice ON payments(invoice_id);
+CREATE TABLE IF NOT EXISTS audit_logs (
+ id INTEGER PRIMARY KEY, created_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP, user_id INTEGER REFERENCES users(id),
+ action TEXT NOT NULL, entity TEXT NOT NULL, entity_id INTEGER, details TEXT NOT NULL DEFAULT ''
+);

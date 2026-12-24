@@ -1,0 +1,8 @@
+@page
+@model BloomCare.Pages.Appointments.IndexModel
+@{ViewData["Title"]="การจองคิว";}
+<header class="page-head"><h1>การจองคิว</h1><a class="button" asp-page="Create">+ จองคิวใหม่</a></header>
+<form method="get" class="filters"><input asp-for="Q" placeholder="ค้นหาลูกค้า บริการ พนักงาน" /><input asp-for="Date" type="date" /><select asp-for="Status"><option value="">ทุกสถานะ</option>@foreach(var s in new[]{"SCHEDULED","CHECKED_IN","COMPLETED","CANCELLED","NO_SHOW"}){<option value="@s">@s</option>}</select><button>ค้นหา</button><a asp-page="Index">ล้าง</a></form>
+<section class="panel"><div class="table-wrap"><table><thead><tr><th>รหัส</th><th>วัน / เวลา</th><th>ลูกค้า</th><th>บริการ</th><th>พนักงาน</th><th>สถานะ</th></tr></thead><tbody>
+@foreach(var r in Model.Rows){<tr><td><a asp-page="Details" asp-route-id="@r.Num("id")">@r.Str("code")</a></td><td>@r.Str("date")<small>@r.Str("start_time") – @r.Str("end_time")</small></td><td>@r.Str("customer")</td><td>@r.Str("service")</td><td>@r.Str("staff")</td><td><span class="status" data-status="@r.Str("status")">@r.Str("status")</span></td></tr>}
+@if(Model.Rows.Count==0){<tr><td colspan="6">ไม่พบการจอง</td></tr>}</tbody></table></div></section>
